@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Tama</title>
+<meta name="claude:search" content="Un Tamagotchi giocabile nel browser: un animaletto virtuale pixel art in un guscio a forma di uovo. Si nutre, si fa giocare, dormire e pulire; nasce da un uovo, cresce e può morire se trascurato. Ricorda lo stato tra una visita e l’altra. Simile al giocattolo Tamagotchi degli anni ’90.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eee4;--bg2:#f7faf4;--ink:#24312c;--shell:#8fd6c0;--shell2:#5fb8a0;--btn:#ff7a6b;--btn2:#d9564a;--px:#2a3320;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15201e;--bg2:#1f302c;--ink:#dce8e1}}
+:root[data-theme="dark"]{--bg:#15201e;--bg2:#1f302c;--ink:#dce8e1}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 20%,var(--bg2),var(--bg) 70%);color:var(--ink);font-family:Silkscreen,ui-monospace,monospace;display:grid;place-items:center;overflow-x:hidden}
+main{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0}
+.dev{width:min(340px,92vw);box-sizing:border-box;padding:34px 30px 38px;border-radius:50% 50% 48% 48%/42% 42% 58% 58%;background:radial-gradient(ellipse at 32% 12%,rgba(255,255,255,.85),transparent 30%),radial-gradient(circle at 16% 80%,rgba(255,255,255,.4) 0 5px,transparent 6px),radial-gradient(circle at 86% 72%,rgba(255,255,255,.35) 0 4px,transparent 5px),radial-gradient(circle at 35% 22%,#c6f1e3,var(--shell) 40%,var(--shell2));box-shadow:inset 0 -12px 26px rgba(0,0,0,.2),inset 0 3px 6px rgba(255,255,255,.6),0 20px 32px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:18px;align-items:center}
+.bez{width:100%;box-sizing:border-box;background:linear-gradient(160deg,#41524d,#232f2b);padding:12px;border-radius:20px;box-shadow:inset 0 3px 8px #000a,0 2px 0 rgba(255,255,255,.4)}
+.lcd{background:#f3efdf;border-radius:10px;padding:8px;color:var(--px);box-shadow:inset 0 0 12px #0003}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:9px}
+.bar{height:7px;background:rgba(0,0,0,.14);border-radius:4px;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;transition:width .4s}
+canvas{display:block;width:100%;image-rendering:pixelated;margin-top:6px;border-radius:6px;box-shadow:0 0 0 2px #2a3320}
+#msg{font-size:11px;min-height:14px;text-align:center;margin-top:6px;font-weight:700}
+#info{font-size:9px;text-align:center;opacity:.8;margin-top:2px}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.btns div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;color:#1c4a3e}
+.btns button{width:50px;height:50px;border-radius:50%;border:0;font-size:22px;line-height:1;background:radial-gradient(circle at 35% 28%,#ffc2ba,var(--btn) 55%,var(--btn2));box-shadow:0 4px 0 #a73a30,0 7px 9px #0004,inset 0 2px 3px rgba(255,255,255,.5);cursor:pointer}
+.btns button:active{transform:translateY(3px);box-shadow:0 1px 0 #a73a30}
+.btns button:focus-visible,#rst:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btns button:disabled{filter:grayscale(.8);cursor:not-allowed}
+#rst{background:none;border:1px solid currentColor;color:var(--ink);font:inherit;font-size:11px;padding:8px 14px;border-radius:8px;cursor:pointer}
+.pick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw}.pick button{background:var(--btn);color:#fff;border:0;border-radius:10px;font:inherit;font-size:12px;padding:10px 14px;cursor:pointer;box-shadow:0 3px 0 var(--btn2)}.pick button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#nm{font:inherit;font-size:12px;padding:10px 12px;border-radius:10px;border:2px solid var(--shell2);background:var(--bg2);color:var(--ink);text-align:center;width:min(220px,80vw);box-sizing:border-box}#nm:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#mic,#snd{background:none;border:1px solid currentColor;color:var(--ink);font:inherit;font-size:12px;padding:10px 14px;border-radius:10px;cursor:pointer}#mic:focus-visible,#snd:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.row{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<main>
+<div class="dev">
+ <div class="bez"><div class="lcd">
+  <div class="st" id="st"></div>
+  <canvas id="c" width="96" height="84"></canvas>
+  <div id="msg"></div><div id="info"></div>
+ </div></div>
+ <div class="btns">
+  <div><button id="bf" aria-label="Nutri">🍎</button>Nutri</div>
+  <div><button id="bp" aria-label="Gioca">🎾</button>Gioca</div>
+  <div><button id="bs" aria-label="Dormi">🌙</button>Dormi</div>
+  <div><button id="bc" aria-label="Pulisci">🧼</button>Pulisci</div>
+ </div>
+</div>
+<div class="row"><button id="mic">🎤 Parla</button><button id="snd" aria-label="Voce">🔊</button></div>
+<button id="rst">Nuovo uovo</button>
+<input id="nm" maxlength="10" placeholder="Nome del tuo Tama" aria-label="Nome" autocomplete="off">
+<div class="pick" id="pick"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY="tama-v1",CELL=6,LCD="#c9d6a3",PX="#2a3320";
+const fresh=()=>({t:Date.now(),age:0,sp:null,nm:"",stage:0,hun:80,joy:80,en:80,cl:80,hp:100,sleep:false,dead:false});
+let s=null;
+try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!s||typeof s.hp!=="number")s=fresh();
+if(s.sp===undefined)s.sp=0;
+if(!s.born)s.born=Date.now()-s.age*2000;
+const save=()=>{s.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const cl=v=>Math.max(0,Math.min(100,v));
+let mt,anim={k:"",until:0},frame=0;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const R=NATIVE?1/216:1;
+const LN=NATIVE&&Capacitor.Plugins?Capacitor.Plugins.LocalNotifications:null;
+
+function tick(){
+ if(s.dead||s.sp===null)return;
+ s.age+=R;s.eg=(s.eg||0)+1;
+ s.hun=cl(s.hun-.5*R);s.joy=cl(s.joy-.35*R);s.cl=cl(s.cl-.3*R);
+ s.en=cl(s.en+(s.sleep?1.2:-.25)*R);
+ if(s.sleep&&s.en>=100)s.sleep=false;
+ if(s.en<=0)s.sleep=true;
+ if(s.stage>0&&(s.hun<=0||s.cl<=0||s.joy<=0))s.hp-=(NATIVE?.3:.6)*R;else s.hp=Math.min(100,s.hp+.2*R);
+ if(s.hp<=0){s.dead=true;s.sleep=false}
+ if(s.stage==0&&s.eg>=10){s.stage=1;say(s.nm?s.nm+" è nato!":"È nato!")}
+ if(s.stage==1&&s.age>=300){s.stage=2;say(s.nm?s.nm+" è cresciuto!":"È cresciuto!")}
+}
+const elapsed=Math.min(NATIVE?129600:150,Math.floor((Date.now()-s.t)/2000));
+for(let i=0;i<elapsed;i++)tick();
+
+function say(t){$("msg").textContent=t;clearTimeout(mt);mt=setTimeout(()=>{$("msg").textContent=idle()},2600)}
+function idle(){
+ if(s.sp===null)return "Scegli un animale per l’uovo.";
+ if(s.dead)return (s.nm||"Il tuo Tama")+" non ce l’ha fatta.";
+ if(s.stage==0)return "Sta per schiudersi…";
+ if(s.sleep)return "Zzz…";
+ if(s.hun<30)return (s.nm?s.nm+" ha":"Ha")+" fame!";
+ if(s.cl<35)return "Ha bisogno di una pulita.";
+ if(s.joy<30)return "Vuole giocare.";
+ return "Sta bene.";
+}
+function upd(){
+ const L=[["Fame",s.hun,"#f08a3c"],["Gioia",s.joy,"#e85d8e"],["Energia",s.en,"#e8c230"],["Pulizia",s.cl,"#3aa0e0"]];
+ $("st").innerHTML=L.map(([n,v,k])=>`<div>${n}<div class="bar"><i style="width:${v}%;background:${k}"></i></div></div>`).join("");
+ const mm=Math.floor((Date.now()-(s.born||Date.now()))/60000),m=mm<120?mm+" min":mm<2880?Math.floor(mm/60)+" h":Math.floor(mm/1440)+" g";
+ $("info").textContent=(s.sp===null?"":(s.nm?s.nm+" · ":"")+SPECIES[s.sp].n+" · ")+["Uovo","Cucciolo","Adulto"][s.stage]+" · "+m;
+ if(!mt)$("msg").textContent=idle();
+ const lock=s.dead||s.stage==0||s.sp===null;
+ ["bf","bp","bs","bc"].forEach(b=>$(b).disabled=lock);
+ $("rst").style.display=s.sp!==null?"":"none";$("pick").style.display=s.sp===null?"":"none";$("nm").style.display=s.sp===null?"":"none";
+}
+
+const SP={
+ egg:["............","....####....","...######...","..########..","..########..",".##########.",".##########.",".##########.",".##########.","..########..","...######...","....####...."],
+ baby:["............","............","............","....####....","...######...","..########..","..########..","..########..","..########..","...######...","....#..#....","............"],
+ adult:["............","..#......#..","..##....##..","..########..",".##########.",".##########.",".##########.",".##########.",".##########.","..########..","..##....##..","............"]
+};
+const SPECIES=[
+{n:"Gatto",eb:[4,7],ea:[3,8],erb:5,era:5,mb:7,ma:7,
+b:["............","............","...#....#...","...######...","..########..","..########..","..########..","..########..","..########..","...######...","....#..#....","............"],
+a:["............","..#......#..","..##....##..",".##########.",".##########.",".##########.",".##########.",".##########.",".##########.","..########..","..##....##..","............"]},
+{n:"Cane",eb:[4,7],ea:[4,7],erb:5,era:4,mb:7,ma:6,
+b:["............","............","............","...######...",".#.######.#.",".#.######.#.",".#.######.#.","..########..","..########..","...######...","....#..#....","............"],
+a:["............","............","...######...",".#.######.#.",".#.######.#.",".#.######.#.",".#.######.#.","..########..","..########..","..########..","..##....##..","............"]},
+{n:"Coniglio",eb:[4,7],ea:[4,7],erb:5,era:5,mb:7,ma:7,
+b:["...#....#...","...#....#...","...#....#...","...######...","..########..","..########..","..########..","..########..","..########..","...######...","....#..#....","............"],
+a:["..#......#..","..#......#..","..#......#..","..########..",".##########.",".##########.",".##########.",".##########.",".##########.","..########..","..##....##..","............"]},
+{n:"Rana",eb:[3,8],ea:[2,9],erb:2,era:2,mb:6,ma:6,
+b:["............","............","..##....##..",".##########.",".##########.",".##########.",".##########.","..########..","..########..","...######...","..##....##..","............"],
+a:["............",".##......##.",".##......##.",".##########.",".##########.",".##########.",".##########.",".##########.","..########..","..########..",".##......##.","............"]}
+];
+const PAL=[
+{m:"#f4a64f",d:"#b8641f",l:"#ffe2b4",e:"#fbb0b8"},
+{m:"#c68e5e",d:"#7c4f2a",l:"#f0d3ae",e:"#fbb0b8"},
+{m:"#f1ecf7",d:"#a99ac2",l:"#ffffff",e:"#f6a9c1"},
+{m:"#7ccf6b",d:"#3b8a3f",l:"#e4f7b8",e:"#f6a9a0"}];
+const EGGP={m:"#fff4d6",d:"#d9bb74",l:"#fff4d6"};
+const TOMB=["............","............","...######...","..########..","..########..","..########..","..########..","..########..","..########..","..########..","..########..","............"];
+const px=(x,a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+function scene(x,night){
+ (night?["#1b2144","#232b5a","#2d386e","#3a4a85"]:["#8fd3f4","#a6dcf6","#bde5f7","#d3eefa"]).forEach((c,i)=>px(x,0,i*17,96,17,c));
+ if(night){
+  [[8,6],[30,14],[52,5],[70,22],[20,34],[88,40],[44,28]].forEach(([a,b],i)=>{if((frame+i)%3)px(x,a,b,2,2,"#fff6c8")});
+  px(x,76,8,10,10,"#f4f1d0");px(x,81,6,8,9,"#2d386e");
+ }else{
+  px(x,78,8,10,10,"#ffd84a");px(x,76,10,14,6,"#ffd84a");px(x,80,6,6,14,"#ffd84a");
+  const cx=reduce?20:(frame*2)%130-30;
+  [cx,(cx+65)%130-30].forEach((a,k)=>{px(x,a,14+k*14,16,5,"#fff");px(x,a+3,11+k*14,9,4,"#fff")});
+ }
+ px(x,0,68,96,16,night?"#4a8f55":"#7fc46a");px(x,0,68,96,2,night?"#3c7547":"#5aa24f");
+ [10,32,54,76,90].forEach((a,i)=>px(x,a,72+(i%2)*5,2,3,night?"#3c7547":"#5aa24f"));
+ px(x,18,76,2,2,"#ff7aa8");px(x,62,78,2,2,"#fff");px(x,84,75,2,2,"#ffd84a");
+}
+function sprite(x,rows,ox,oy,P){
+ const f=(i,j)=>rows[j]&&rows[j][i]=="#";
+ rows.forEach((r,j)=>[...r].forEach((ch,i)=>{
+  if(ch!="#")return;
+  const edge=!f(i-1,j)||!f(i+1,j)||!f(i,j-1)||!f(i,j+1);
+  px(x,ox+i*CELL,oy+j*CELL,CELL,CELL,edge?P.d:(j>=7&&j<=9&&i>=4&&i<=7?P.l:P.m));
+ }));
+}
+function heart(x,a,b){[[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[2,3]].forEach(([i,j])=>px(x,a+i*2,b+j*2,2,2,"#ff5c8a"))}
+function draw(){
+ const x=$("c").getContext("2d"),night=s.sleep&&!s.dead,now=Date.now();
+ scene(x,night);
+ const bob=(!reduce&&!s.sleep&&!s.dead&&frame%2)?2:0;
+ const jumping=anim.k=="jump"&&now<anim.until;
+ const ox=12,oy=5+bob+(jumping?(frame%2?-10:0):0);
+ const P=s.sp===null?EGGP:PAL[s.sp];
+ if(s.dead){
+  sprite(x,TOMB,ox,5,{m:"#aab0b8",d:"#6b7280",l:"#aab0b8"});
+  [[5,4],[6,4],[4,5],[5,5],[6,5],[7,5],[5,6],[6,6],[5,7],[6,7],[5,8],[6,8]].forEach(([i,j])=>px(x,ox+i*CELL,5+j*CELL,CELL,CELL,"#6b7280"));
+  px(x,18,70,3,3,"#ff7aa8");px(x,72,72,3,3,"#fff");
+ }else if(s.stage==0){
+  const w=(!reduce&&frame%2)?3:0;
+  sprite(x,SP.egg,ox+w,oy,EGGP);
+  const sc=s.sp===null?"#cdb7ef":PAL[s.sp].d;
+  [[4,3],[7,5],[3,7],[6,8]].forEach(([i,j])=>px(x,ox+w+i*CELL,oy+j*CELL,CELL,CELL,sc));
+  px(x,ox+w+3*CELL,oy+4*CELL,3,6,"#fff");
+ }else{
+  const sp=SPECIES[s.sp],a=s.stage==2,rows=a?sp.a:sp.b,ex=a?sp.ea:sp.eb,er=a?sp.era:sp.erb,m=a?sp.ma:sp.mb,M=l=>l.map(([i,j])=>[i,j+m-7]);
+  sprite(x,rows,ox,oy,P);
+  ex.forEach(i=>{
+   const ex0=ox+i*CELL,ey=oy+er*CELL;
+   if(s.sleep)px(x,ex0,ey+3,CELL,2,"#2a2438");
+   else{px(x,ex0,ey,CELL,CELL,"#2a2438");px(x,ex0+1,ey+1,2,2,"#fff")}
+   px(x,ex0+(i<6?-2:2),oy+(er+1)*CELL+1,5,3,P.e);
+  });
+  if(!s.sleep){
+   const eating=anim.k=="eat"&&now<anim.until,avg=(s.hun+s.joy+s.cl)/3;
+   const cells=eating?[[4,7],[5,7],[6,7],[7,7],[5,8],[6,8]]:avg>65?[[4,7],[7,7],[5,8],[6,8]]:avg<35?[[5,7],[6,7],[4,8],[7,8]]:[[5,7],[6,7]];
+   M(cells).forEach(([i,j])=>px(x,ox+i*CELL+1,oy+j*CELL+1,CELL-2,CELL-2,"#5a2d3a"));
+   if(eating){
+    const t=Math.max(0,(anim.until-now)/1400);
+    px(x,4,52,Math.round(10*t)+2,9,"#e53b3b");px(x,6,50,2,3,"#4a8f2f");
+   }
+  }else{px(x,58,16-(frame%2)*3,6,2,"#fff");px(x,60,18-(frame%2)*3,2,2,"#fff");px(x,58,20-(frame%2)*3,6,2,"#fff")}
+  if(jumping){heart(x,4,18-(frame%2)*3);heart(x,80,30+(frame%2)*3)}
+ }
+ if(s.cl<45&&!s.dead&&s.stage>0){
+  px(x,6,64,10,5,"#8a5a3a");px(x,8,60,6,5,"#8a5a3a");px(x,10,57,2,4,"#8a5a3a");px(x,8,62,2,1,"#b07d57");
+  if(s.cl<25)px(x,18,52-(frame%2)*2,1,6,"#9aa86e");
+ }
+}
+
+async function plan(){
+ if(!LN)return;
+ try{
+  await LN.cancel({notifications:[1,2,3,4,5].map(id=>({id}))});
+  if(s.dead||s.sp===null||s.stage==0)return;
+  const n=s.nm||"Il tuo Tama",L=[];
+  const when=(c,th,d)=>c>th?Math.max(60,(c-th)/(d*R)*2):null;
+  if(s.sleep)L.push([5,(100-s.en)/(1.2*R)*2,n+" si è svegliato ☀️"]);
+  else{const w=when(s.en,20,.25);if(w)L.push([4,w,n+" ha sonno 🌙"])}
+  [[1,s.hun,30,.5,n+" ha fame! 🍎"],[2,s.joy,30,.35,n+" si annoia, vuole giocare 🎾"],[3,s.cl,35,.3,n+" ha bisogno di una pulita 🧼"]].forEach(([id,c,th,d,tx])=>{const w=when(c,th,d);if(w)L.push([id,w,tx])});
+  if(!L.length)return;
+  await LN.createChannel({id:"tama",name:"Tama",importance:4,vibration:true,visibility:1});
+  await LN.schedule({notifications:L.map(([id,w,body])=>({id,title:"Tama",body,channelId:"tama",schedule:{at:new Date(Date.now()+w*1000),allowWhileIdle:true}}))});
+ }catch(e){}
+}
+function askPlan(){if(LN)LN.requestPermissions().then(plan).catch(()=>{})}
+function act(k){
+ if(s.dead||s.stage==0)return;
+ if(k=="clean"){s.cl=100;say("Che profumino!")}
+ else if(k=="sleep"){s.sleep=!s.sleep;say(s.sleep?"Buonanotte…":"Sveglio!")}
+ else if(s.sleep)say("Dorme… non disturbare.");
+ else if(k=="feed"){
+  if(s.hun>95)say("Non ha più fame.");
+  else{s.hun=cl(s.hun+30);s.cl=cl(s.cl-6);anim={k:"eat",until:Date.now()+1400};say("Gnam gnam!")}
+ }else if(k=="play"){
+  if(s.en<15)say("È troppo stanco.");
+  else{s.joy=cl(s.joy+25);s.en=cl(s.en-12);s.hun=cl(s.hun-5);anim={k:"jump",until:Date.now()+1600};say("Che divertimento!")}
+ }
+ save();upd();draw();plan();
+}
+$("bf").onclick=()=>act("feed");$("bp").onclick=()=>act("play");
+$("bs").onclick=()=>act("sleep");$("bc").onclick=()=>act("clean");
+$("rst").onclick=()=>{s=fresh();anim={k:"",until:0};save();upd();draw();say("Un nuovo uovo!");plan()};
+
+$("pick").innerHTML=SPECIES.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join("")+`<button data-i="r">Sorpresa</button>`;
+$("pick").onclick=e=>{const b=e.target.closest("button");if(!b)return;s.nm=$("nm").value.trim().slice(0,10);$("nm").value="";s.sp=b.dataset.i=="r"?Math.floor(Math.random()*SPECIES.length):+b.dataset.i;s.t=Date.now();s.born=Date.now();save();upd();draw();say("L’uovo è pronto!");askPlan()};
+const SRok=NATIVE?!!(Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition):!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+if(!SRok)$("mic").style.display="none";
+let sndOn=true,listening=false;
+try{sndOn=localStorage.getItem("tama-snd")!=="0"}catch(e){}
+const sndIcon=()=>{$("snd").textContent=sndOn?"🔊":"🔇"};sndIcon();
+$("snd").onclick=()=>{sndOn=!sndOn;sndIcon();try{localStorage.setItem("tama-snd",sndOn?"1":"0")}catch(e){}};
+function speak(t){
+ if(!sndOn||!window.speechSynthesis||!t)return;
+ try{const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function voice(t){
+ t=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const K=[["clean",/pulisc|pulit|lava|bagno|cacca|sporc/],["feed",/mang|cibo|nutri|fame|cena|pranz|colaz|mela/],["play",/gioc|divert|palla/],["sleep",/dorm|nanna|notte|riposa|svegli/]];
+ const h=K.find(([,r])=>r.test(t));
+ if(h)act(h[0]);
+ else if(/come stai|stai bene/.test(t))say(idle());
+ else say(t?"Non ho capito.":"Non ho sentito nulla.");
+ speak($("msg").textContent);
+}
+async function listen(){
+ if(listening)return;
+ listening=true;$("mic").textContent="🎤 Ascolto…";
+ try{
+  let txt="";
+  if(NATIVE){
+   const SR=Capacitor.Plugins.SpeechRecognition;
+   await SR.requestPermissions();
+   const r=await SR.start({language:"it-IT",maxResults:3,prompt:"Dimmi cosa fare",partialResults:false,popup:false});
+   txt=(r.matches||[]).join(" ");
+  }else{
+   txt=await new Promise((ok,ko)=>{const W=window.SpeechRecognition||window.webkitSpeechRecognition,r=new W();r.lang="it-IT";r.onresult=e=>ok(e.results[0][0].transcript);r.onerror=ko;r.onend=()=>ok("");r.start()});
+  }
+  voice(txt);
+ }catch(e){say("Non riesco ad ascoltare.")}
+ listening=false;$("mic").textContent="🎤 Parla";
+}
+$("mic").onclick=listen;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)plan()});
+if(s.sp!==null)askPlan();
+setInterval(()=>{frame++;draw()},450);
+setInterval(()=>{tick();save();upd()},2000);
+upd();draw();
+</script>
+</body>
+</html>
