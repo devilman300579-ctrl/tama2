@@ -17,6 +17,9 @@ npx cap open android
 ```
 Poi in Android Studio: Build > Build APK(s). Dopo `cap add`, aggiungi in `AndroidManifest.xml` i permessi POST_NOTIFICATIONS, VIBRATE e RECEIVE_BOOT_COMPLETED.
 
+## Funzioni
+Coccole (anche accarezzando lo schermo), spazzola, minigioco "Dove guarderà?", suoni e musica, vestiti e colori, rinomina, conversazione a voce (pulsanti 🎤 e 💬) e notifiche circa 2 volte al giorno.
+
 ## Comandi vocali
 Il pulsante "Parla" ascolta una frase: "dai da mangiare", "gioca", "vai a dormire", "pulisci", "come stai?". Il Tama risponde anche a voce; il pulsante con l’altoparlante attiva o disattiva la voce. Con Android Studio aggiungi in `AndroidManifest.xml` anche il permesso RECORD_AUDIO e `<queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>`.
 
